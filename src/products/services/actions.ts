@@ -1,3 +1,4 @@
+import { sleep } from "../../utils/sleep";
 import { productsApi } from "../api/products.api";
 import type { Product } from "../interfaces/product";
 
@@ -6,7 +7,17 @@ interface GetProductsOptions {
 }
 
 export const getProducts = async ({ filterKey }: GetProductsOptions) => {
-  const { data } = await productsApi.get<[Product[]]>("/products");
+
+  await sleep(1500);
+
+  const { data } = await productsApi.get<[Product[]]>(
+    "/products",
+    {
+      params: {
+        ...(filterKey && { category: filterKey }) // Filter products by category if filterKey is provided
+      }
+    }
+  );
 
   return data[0];
 }
