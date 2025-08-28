@@ -12,7 +12,7 @@ export const CompleteListPage = () => {
         isLoading ? (
           <p>Cargando productos...</p>
         ) : (
-          <ProductList />
+          <ProductList products={ products } />
         )
       }
 
