@@ -32,3 +32,14 @@ export const getProductById = async (id: number): Promise<Product> => {
 
   return data;
 }
+
+export const createProduct = async (product: Omit<Product, "id">) => {
+  await sleep(1500);
+
+  const { data } = await productsApi.post<Product>(
+    "/products",
+    product
+  );
+
+  return data;
+}

@@ -1,23 +1,32 @@
 import { Button, Image, Input, Textarea } from "@nextui-org/react";
+import { useMutation } from "@tanstack/react-query";
 import { Controller, SubmitHandler, useForm } from "react-hook-form";
+import { productActions } from "..";
 
 
 interface FormInputs {
   title: string;
   price: number;
-  imageUrl: string;
+  image: string;
   description: string;
   category: string;
 }
 
 export const NewProduct = () => {
 
+  const productMutation = useMutation({
+    mutationFn: productActions.createProduct,
+    onSuccess: (data) => {
+      console.log('Producto creado', data);
+    },
+  });
+
   // Initialize the form
   const { control, handleSubmit, watch } = useForm<FormInputs>({
     defaultValues: {
       title: '',
       price: 0,
-      imageUrl: '',
+      image: '',
       description: '',
       category: 'men\'s clothing',
     }
@@ -25,7 +34,7 @@ export const NewProduct = () => {
 
   // Handle form submission
   const onSubmit: SubmitHandler<FormInputs> = (data: FormInputs) => {
-    console.log(data);
+    productMutation.mutate(data);
   };
 
   return (
@@ -61,7 +70,7 @@ export const NewProduct = () => {
               render={({ field }) => (
                 <Input 
                   value={ field.value?.toString() }
-                  onChange={ () => field.onChange(Number(field.value)) }
+                  onChange={ (event) => field.onChange(Number(event.target.value)) }
                   className="mt-2" 
                   type="number" 
                   label="Precio del producto" 
@@ -72,7 +81,7 @@ export const NewProduct = () => {
 
             <Controller
               control={ control }
-              name="imageUrl"
+              name="image"
               rules={{ required: true }}
               render={({ field }) => (
                 <Input 
@@ -120,7 +129,14 @@ export const NewProduct = () => {
             />
 
             <br />
-            <Button type="submit" className="mt-2" color="primary">Crear</Button>
+            <Button 
+              type="submit" 
+              className="mt-2" 
+              color="primary"
+              isDisabled={productMutation.isPending}
+            >
+              { productMutation.isPending ? 'Creando...' : 'Crear producto' }
+            </Button>
           </div>
 
           <div className="bg-white rounded-2xl p-10 flex items-center" style={{
@@ -129,7 +145,7 @@ export const NewProduct = () => {
           }}>
 
             <Image
-              src={watch('imageUrl')}
+              src={watch('image')}
             />
           </div>
           
