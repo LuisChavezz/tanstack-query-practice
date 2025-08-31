@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { productActions } from "..";
+import { type Product, productActions } from "..";
 
 
 export const useProductMutation = () => {
@@ -8,10 +8,19 @@ export const useProductMutation = () => {
 
   const mutation = useMutation({
     mutationFn: productActions.createProduct,
-    onSuccess: (data) => {
-      queryClient.invalidateQueries({
-        queryKey: ['products', { 'filterKey': data.category }]
-      });
+    onSuccess: (product) => {
+      console.log('Producto creado con éxito:', product);
+
+      // Way 1: Invalidate related product queries to refresh data
+      // queryClient.invalidateQueries({
+      //   queryKey: ['products', { 'filterKey': product.category }]
+      // });
+
+      // Way 2: Update the product list in the cache
+      queryClient.setQueryData<Product[]>(
+        ['products', { 'filterKey': product.category }],
+        (oldData) => oldData ? [...oldData, product] : [product]
+      );
     },
     onSettled: () => {
       // console.log('Mutación finalizada');
