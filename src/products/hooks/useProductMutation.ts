@@ -8,6 +8,22 @@ export const useProductMutation = () => {
 
   const mutation = useMutation({
     mutationFn: productActions.createProduct,
+
+    // Optimistic update
+    onMutate: (product) => {
+      const optimisticProduct: Product = {
+        id: Math.random(),
+        ...product
+      }
+
+      queryClient.setQueryData<Product[]>(
+        ['products', { 'filterKey': product.category }],
+        (oldData) => oldData ? [...oldData, optimisticProduct] : [optimisticProduct]
+      );
+
+      return { optimisticProduct };
+    },
+
     onSuccess: (product) => {
       console.log('Producto creado con éxito:', product);
 
