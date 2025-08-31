@@ -24,8 +24,16 @@ export const useProductMutation = () => {
       return { optimisticProduct };
     },
 
-    onSuccess: (product) => {
-      console.log('Producto creado con éxito:', product);
+    onSuccess: (product, _, context) => { 
+      console.log('Producto creado');
+      // second parameter is "variables" that we passed to the mutation
+      // third parameter is "context" that we returned from onMutate
+      // console.log({product, variables, context}); // From the parameters
+
+      // Remove optimistic product queries from the cache
+      queryClient.removeQueries({
+        queryKey: ['product', context?.optimisticProduct.id]
+      });
 
       // Way 1: Invalidate related product queries to refresh data
       // queryClient.invalidateQueries({
@@ -35,7 +43,12 @@ export const useProductMutation = () => {
       // Way 2: Update the product list in the cache
       queryClient.setQueryData<Product[]>(
         ['products', { 'filterKey': product.category }],
-        (oldData) => oldData ? [...oldData, product] : [product]
+        (oldData) => {
+          if (!oldData) return [product];
+          return oldData.map((cacheProduct) => 
+            (cacheProduct.id === context.optimisticProduct.id ? product : cacheProduct)); // Replace the optimistic product with the one from the server
+
+        }
       );
     },
     onSettled: () => {
