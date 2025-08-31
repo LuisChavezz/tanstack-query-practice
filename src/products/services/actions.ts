@@ -1,4 +1,4 @@
-import { sleep } from "../../utils/sleep";
+// import { sleep } from "../../utils/sleep";
 import { productsApi } from "../api/products.api";
 import type { Product } from "../interfaces/product";
 
@@ -8,7 +8,7 @@ interface GetProductsOptions {
 
 export const getProducts = async ({ filterKey }: GetProductsOptions): Promise<Product[]> => {
 
-  await sleep(1500);
+  // await sleep(1500);
 
   const { data } = await productsApi.get<Product[]>(
     "/products",
@@ -34,7 +34,7 @@ export const getProductById = async (id: number): Promise<Product> => {
 }
 
 export const createProduct = async (product: Omit<Product, "id">) => {
-  await sleep(1500);
+  // await sleep(1500);
 
   const { data } = await productsApi.post<Product>(
     "/products",

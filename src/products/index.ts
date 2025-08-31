@@ -8,6 +8,7 @@ export { ProductList } from './components/ProductList';
 // Hooks
 export { useProducts } from './hooks/useProducts';
 export { useProduct } from './hooks/useProduct';
+export { useProductMutation } from './hooks/useProductMutation';
 
 // interfaces
 export type { Product } from './interfaces/product';
