@@ -34,7 +34,9 @@ export const getProductById = async (id: number): Promise<Product> => {
 }
 
 export const createProduct = async (product: Omit<Product, "id">) => {
-  await sleep(5000);
+  await sleep(1500);
+
+  // throw new Error("Error creating product"); // Simulate error
 
   const { data } = await productsApi.post<Product>(
     "/products",

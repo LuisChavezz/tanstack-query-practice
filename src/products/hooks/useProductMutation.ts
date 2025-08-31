@@ -51,6 +51,25 @@ export const useProductMutation = () => {
         }
       );
     },
+
+    onError: (error, variables, context) => {
+      console.log('Error creating product:', error);
+
+      // Remove optimistic product queries from the cache
+      queryClient.removeQueries({
+        queryKey: ['product', context?.optimisticProduct.id]
+      });
+
+      // Rollback optimistic update
+      queryClient.setQueryData<Product[]>(
+        ['products', { 'filterKey': variables.category }],
+        (oldData) => {
+          if (!oldData) return [];
+          return oldData.filter((cacheProduct) => cacheProduct.id !== context?.optimisticProduct.id);
+        }
+      );
+    },
+
     onSettled: () => {
       // console.log('Mutación finalizada');
     }
